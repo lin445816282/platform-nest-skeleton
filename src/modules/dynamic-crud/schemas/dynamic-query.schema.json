@@ -1,0 +1,304 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Dynamic Query Schema",
+  "description": "元数据驱动的动态查询构建器Schema",
+  "type": "object",
+  "properties": {
+    "filters": {
+      "type": "object",
+      "description": "动态过滤条件",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "$eq": {
+                "description": "等于"
+              },
+              "$ne": {
+                "description": "不等于"
+              },
+              "$gt": {
+                "description": "大于"
+              },
+              "$gte": {
+                "description": "大于等于"
+              },
+              "$lt": {
+                "description": "小于"
+              },
+              "$lte": {
+                "description": "小于等于"
+              },
+              "$like": {
+                "type": "string",
+                "description": "模糊匹配，使用%作为通配符"
+              },
+              "$ilike": {
+                "type": "string",
+                "description": "不区分大小写的模糊匹配"
+              },
+              "$in": {
+                "type": "array",
+                "description": "在数组中"
+              },
+              "$notIn": {
+                "type": "array",
+                "description": "不在数组中"
+              },
+              "$between": {
+                "type": "array",
+                "items": 2,
+                "description": "在区间内"
+              },
+              "$isNull": {
+                "type": "boolean",
+                "description": "是否为NULL"
+              },
+              "$notNull": {
+                "type": "boolean",
+                "description": "是否不为NULL"
+              },
+              "$jsonContains": {
+                "description": "JSON字段包含"
+              },
+              "$jsonPath": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "JSON路径表达式"
+                  },
+                  "value": {
+                    "description": "期望值"
+                  }
+                },
+                "required": ["path", "value"]
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "operator": {
+                  "type": "string",
+                  "enum": ["AND", "OR"]
+                },
+                "conditions": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/properties/filters/additionalProperties"
+                  }
+                }
+              },
+              "required": ["operator", "conditions"]
+            },
+            "description": "嵌套条件组"
+          }
+        ]
+      }
+    },
+    "pagination": {
+      "type": "object",
+      "description": "分页配置",
+      "properties": {
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "页码，从1开始"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 20,
+          "description": "每页数量"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "游标分页的游标值"
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["forward", "backward"],
+          "default": "forward",
+          "description": "游标分页方向"
+        }
+      },
+      "additionalProperties": false
+    },
+    "sort": {
+      "type": "array",
+      "description": "排序规则",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "排序字段"
+          },
+          "order": {
+            "type": "string",
+            "enum": ["ASC", "DESC"],
+            "default": "ASC",
+            "description": "排序方向"
+          },
+          "nulls": {
+            "type": "string",
+            "enum": ["FIRST", "LAST"],
+            "description": "NULL值排序位置"
+          }
+        },
+        "required": ["field"]
+      }
+    },
+    "select": {
+      "type": "array",
+      "description": "选择字段",
+      "items": {
+        "type": "string"
+      }
+    },
+    "relations": {
+      "type": "object",
+      "description": "关联关系加载",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "select": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "where": {
+                "$ref": "#/properties/filters"
+              },
+              "order": {
+                "$ref": "#/properties/sort"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "groupBy": {
+      "type": "array",
+      "description": "分组字段",
+      "items": {
+        "type": "string"
+      }
+    },
+    "having": {
+      "$ref": "#/properties/filters",
+      "description": "分组后过滤条件"
+    },
+    "distinct": {
+      "type": "boolean",
+      "description": "是否去重",
+      "default": false
+    },
+    "withDeleted": {
+      "type": "boolean",
+      "description": "是否包含软删除数据",
+      "default": false
+    },
+    "lock": {
+      "type": "object",
+      "description": "锁配置",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["pessimistic_read", "pessimistic_write", "dirty_read", "for_update", "for_no_key_update", "for_share", "for_key_share"],
+          "default": "for_update"
+        },
+        "tables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "cache": {
+      "type": "object",
+      "description": "缓存配置",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "ttl": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 300,
+          "description": "缓存时间（秒）"
+        },
+        "key": {
+          "type": "string",
+          "description": "自定义缓存键"
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "filters": {
+        "status": { "$eq": "active" },
+        "created_at": { "$gte": "2024-01-01", "$lte": "2024-12-31" },
+        "name": { "$like": "%john%" },
+        "age": { "$between": [18, 60] },
+        "tags": { "$jsonContains": ["premium", "vip"] }
+      },
+      "pagination": {
+        "page": 1,
+        "size": 20
+      },
+      "sort": [
+        { "field": "created_at", "order": "DESC" },
+        { "field": "name", "order": "ASC" }
+      ],
+      "select": ["id", "name", "email", "created_at"],
+      "relations": {
+        "orders": {
+          "select": ["id", "amount", "status"],
+          "where": {
+            "status": { "$eq": "completed" }
+          }
+        }
+      }
+    },
+    {
+      "filters": [
+        {
+          "operator": "OR",
+          "conditions": [
+            { "status": { "$eq": "active" } },
+            { "status": { "$eq": "pending" } }
+          ]
+        },
+        {
+          "operator": "AND",
+          "conditions": [
+            { "created_at": { "$gte": "2024-01-01" } },
+            { "score": { "$gt": 80 } }
+          ]
+        }
+      ],
+      "pagination": {
+        "cursor": "eyJpZCI6IjEyMzQ1Njc4OTAiLCJjcmVhdGVkX2F0IjoiMjAyNC0wMS0wMVQwMDowMDowMC4wMDBaIn0=",
+        "direction": "forward"
+      }
+    }
+  ]
+}
