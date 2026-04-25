@@ -261,8 +261,8 @@ function startAdminServer() {
     if (p === '/logout' && req.method === 'POST') {
       const cookies = parseCookies(req);
       if (cookies.session_id) delete sessions[cookies.session_id];
-      res.writeHead(200, { 'Content-Type': 'application/json', 'Set-Cookie': 'session_id=; Path=/; HttpOnly; Max-Age=0' });
-      res.end(JSON.stringify({ success: true }));
+      res.writeHead(302, { 'Location': '/', 'Set-Cookie': 'session_id=; Path=/; HttpOnly; Max-Age=0' });
+      res.end();
       return;
     }
     if (p === '/' || p === '/index.html') {
