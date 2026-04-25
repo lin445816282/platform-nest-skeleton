@@ -72,6 +72,7 @@ module.exports = function(user) {
     "function lo(){fetch(A+\"/orders\",{credentials:\"include\"}).then(function(r){return r.json()}).then(function(d){if(!d.success||!d.data)return;_D.order=d.data;render(\"order\",d.data);});}",
     "function lpur(){fetch(A+\"/purchases\",{credentials:\"include\"}).then(function(r){return r.json()}).then(function(d){if(!d.success||!d.data)return;_D.purchase=d.data;render(\"purchase\",d.data);});}",
     "function ldi(){fetch(A+\"/dicts\",{credentials:\"include\"}).then(function(r){return r.json()}).then(function(d){if(!d.success||!d.data)return;_D.dict=d.data;render(\"dict\",d.data);});}",
+    ";ld();",
     "</script></body></html>",
   ];
   return h.join("");
