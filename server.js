@@ -91,11 +91,11 @@ function startApiServer() {
       } else json(res, 401, { success: false, message: '用户名或密码错误' });
       return;
     }
-    if (p === '/api/logout' && m === 'POST') {
+    if ((p === '/api/logout' || p === '/logout') && m === 'POST') {
       const cookies = parseCookies(req);
       if (cookies.session_id) delete sessions[cookies.session_id];
-      res.writeHead(200, { 'Content-Type': 'application/json', 'Set-Cookie': 'session_id=; Path=/; HttpOnly; Max-Age=0' });
-      json(res, 200, { success: true });
+      res.writeHead(302, { 'Set-Cookie': 'session_id=; Path=/; HttpOnly; Max-Age=0', 'Location': '/login' });
+      res.end();
       return;
     }
     const user = requireAuth(req, res);

@@ -1,56 +1,52 @@
-# Dependencies
-node_modules/
-dist/
-dist-*/
-react-simple/
-react-admin-temp/
-
-# Database
-*.db
-*.db-shm
-*.db-wal
-
-# Environment
-.env
-.env.*
-.server-port
-
-# Build outputs
-*.html
-!_forms_data.json
-admin-html.js
-login-html.js
-
-# Temp & debug files (prefix _)
-_*.js
-_*.py
-_*.json
-_*.txt
-
-# Temp batch/ps1
-*.bat
-start-*.ps1
-run-*.ps1
-clean-*.bat
-deploy-*.ps1
-fix-*.bat
-fix-*.ps1
-restart-*.bat
-validate-*.ps1
-
-# Test files
-test-*.js
-test-*.json
-test-*.bat
-validate-*.bat
+*.bak
+*.bak4
+*.cmd
+*.md
+*.ps1
+*.py
+*.ts
+*.txt
+original_*.js
+debug_*.js
+diagnose_*.js
 check_*.js
-
-# System files
-dist/
-public/
-swagger/
-frontend/
-
-# Other
-*.log
-*.tsbuildinfo
+test_*.js
+verify_*.js
+fix_*.js
+fix_*.py
+analyze_*.js
+find_*.js
+inspect_*.js
+simulate*.js
+live_test*.js
+page_*.js
+start-*.js
+start-*.ts
+local-*.js
+simple-*.js
+smart-*.js
+integrated-*.js
+enterprise-*.js
+complete-*.js
+build*.js
+final*.js
+last*.js
+assemble*.js
+powerfix*.js
+pfix*.js
+plan_fix*.js
+apply_*.js
+remove_*.js
+show_*.js
+full_*.js
+parse_*.js
+decode_*.js
+ctx.js
+diag*.js
+deep_*.js
+escape*.js
+xray.js
+search_*.js
+locate_*.js
+prepare_*.js
+print_*.js
